@@ -1,0 +1,5 @@
+.box { max-width: 760px; margin: 40px auto; font-family: Arial; padding: 24px; }
+.row { display: flex; gap: 10px; margin-top: 20px; }
+.row input { flex: 1; padding: 12px; }
+button { padding: 12px 20px; cursor: pointer; }
+.answer { margin-top: 20px; background: #f3f6ff; padding: 18px; border-radius: 10px; line-height: 1.6; white-space: pre-wrap; }

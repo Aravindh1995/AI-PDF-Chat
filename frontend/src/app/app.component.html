@@ -1,0 +1,10 @@
+<div class="box">
+  <h1>Chat With Your PDF</h1>
+  <p>{{ status }}</p>
+  <input type="file" accept="application/pdf" (change)="onFileUpload($event)">
+  <div class="row">
+    <input [(ngModel)]="question" placeholder="Ask question from PDF" (keyup.enter)="ask()">
+    <button (click)="ask()" [disabled]="loading">{{ loading ? 'Thinking...' : 'Ask AI' }}</button>
+  </div>
+  <div class="answer" *ngIf="answer">{{ answer }}</div>
+</div>
