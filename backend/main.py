@@ -37,17 +37,30 @@ def get_client():
 def embed_texts(texts, task_type):
     client = get_client()
     embeddings = []
-    for i in range(0, len(texts), 50):
-        batch = texts[i:i + 50]
-        result = client.models.embed_content(
-            model="gemini-embedding-001",
-            contents=batch,
-            config=types.EmbedContentConfig(
-                task_type=task_type,
-                output_dimensionality=768,
-            ),
-        )
-        embeddings.extend([e.values for e in (result.embeddings or [])])
+    batch_size = 25
+    for i in range(0, len(texts), batch_size):
+        if i > 0:
+            time.sleep(16)
+        batch = texts[i:i + batch_size]
+        for attempt in range(3):
+            try:
+                result = client.models.embed_content(
+                    model="gemini-embedding-001",
+                    contents=batch,
+                    config=types.EmbedContentConfig(
+                        task_type=task_type,
+                        output_dimensionality=768,
+                    ),
+                )
+                break
+            except Exception as exc:
+                if "429" in str(exc) and attempt < 2:
+                    print("Embedding quota hit, waiting 40s...")
+                    time.sleep(40)
+                else:
+                    raise
+        embeddings.extend([e.values for e in result.embeddings])
+        print(f"Embedded {len(embeddings)}/{len(texts)} chunks")
     return embeddings
 
 @app.get('/')
