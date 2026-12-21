@@ -18,7 +18,7 @@ export class AppComponent {
   sources: any[] = [];
   status = 'Please Upload PDF';
   loading = false;
-  apiUrl = 'http://127.0.0.1:8000';
+  apiUrl = 'https://ai-pdf-chat-f0q6.onrender.com';
   messages: any[] = [];
   asking = false;
   files: any[] = [];
