@@ -42,6 +42,7 @@ def embed_texts(texts, task_type):
         if i > 0:
             time.sleep(16)
         batch = texts[i:i + batch_size]
+        result = None
         for attempt in range(3):
             try:
                 result = client.models.embed_content(
@@ -59,6 +60,8 @@ def embed_texts(texts, task_type):
                     time.sleep(40)
                 else:
                     raise
+        if result is None or result.embeddings is None:
+            raise RuntimeError("Embedding response did not contain embeddings.")
         embeddings.extend([e.values for e in result.embeddings])
         print(f"Embedded {len(embeddings)}/{len(texts)} chunks")
     return embeddings
