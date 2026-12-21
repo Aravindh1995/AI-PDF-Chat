@@ -139,7 +139,9 @@ def ask_question(input: str, prev: str = ""):
     if not sources or sources[0]["score"] < 0.35:
         return {"question": input, "answer": "Not found in PDF.", "sources": sources}
     context = "\n\n".join(top_chunks)
-    prompt = f"""Answer using only the context below. Summarize and combine information from different parts of the context. If the context mentions the topic, explain what it says about it, even if there is no direct definition.
+    prompt = f"""Answer using the context below.
+    If the context contains a multiple choice question with options, select the correct option(s) from the options given in the context and explain briefly why.
+    If the context mentions the topic, explain what it says about it, even if there is no direct definition.
     Only say: Not found in PDF. if the context is completely unrelated to the question.
     Context: {context}
     Previous question: {prev}
