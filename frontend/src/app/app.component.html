@@ -1,10 +1,97 @@
-<div class="box">
-  <h1>Chat With Your PDF</h1>
-  <p>{{ status }}</p>
-  <input type="file" accept="application/pdf" (change)="onFileUpload($event)">
-  <div class="row">
-    <input [(ngModel)]="question" placeholder="Ask question from PDF" (keyup.enter)="ask()">
-    <button (click)="ask()" [disabled]="loading">{{ loading ? 'Thinking...' : 'Ask AI' }}</button>
+<section>
+  @if(loading){
+  <div class="loading-section">
+    <div class="loader"></div>
   </div>
-  <div class="answer" *ngIf="answer">{{ answer }}</div>
-</div>
+  } @else{
+  <div class="box">
+    <h1>Chat With Your PDF</h1>
+    <p class="hightlight">{{ status }}</p>
+    <div class="upload-layout">
+      <div
+        class="drop-zone"
+        [class.dragging]="isDragging"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onFileDrop($event)"
+      >
+        <input
+          #pdfInput
+          class="file-input"
+          type="file"
+          accept="application/pdf,.pdf"
+          (change)="onFileUpload($event)"
+        >
+        <svg class="upload-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 31V6m0 0L14 16M24 6l10 10M8 29v11a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V29" />
+        </svg>
+        <button class="browse-button" type="button" (click)="pdfInput.click()">Browse</button>
+        <p class="drop-hint">drop a PDF here</p>
+        <p class="supported-formats"><span>* </span>File supported .pdf</p>
+      </div>
+
+      <aside class="uploaded-files">
+        <h2>Uploaded files</h2>
+        @if(files.length){
+        <ul class="file-list">
+          @for(file of files; track file.file){
+          <li class="file-row">
+            <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 2h9l5 5v15H5z" />
+              <path class="file-icon-fold" d="M14 2v5h5" />
+              <path class="file-icon-label" d="M8 13h8M8 16h8" />
+            </svg>
+            <span class="file-name" [title]="file.file">{{ file.file }}</span>
+            <span class="chunk-count">{{ file.chunks }} chunks</span>
+            <button
+              class="delete-button"
+              type="button"
+              [attr.aria-label]="'Delete ' + file.file"
+              (click)="deleteFile(file.file)"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 7h16M9 7V4h6v3m-9 0 1 14h10l1-14M10 11v6m4-6v6" />
+              </svg>
+            </button>
+          </li>
+          }
+        </ul>
+        } @else {
+        <p class="empty-files">No files uploaded yet</p>
+        }
+      </aside>
+    </div>
+    <div class="row">
+      <input [(ngModel)]="question" placeholder="Ask question from PDF" (keyup.enter)="ask()">
+      <button (click)="ask()" [disabled]="asking">{{ asking ? 'Thinking...' : 'Ask AI' }}</button>
+      <button (click)="clearChat()">Clear</button>
+    </div>
+
+    @for(msg of messages; track $index){
+    <div class="chat">
+      <br>
+      <div class="question"><strong>You:</strong> {{ msg.question }}</div>
+      <div class="answer" [innerHTML]="format(msg.answer)"></div>
+      @if(msg.sources.length && msg.answer !== 'Not found in PDF.'){
+      <div class="sources">
+        <details class="sources">
+          <br>
+          <summary>Sources ({{ msg.sources.length }})</summary>
+          <br>
+          @for(source of msg.sources; track source.file + source.page){
+          <div class="source">
+            <strong>{{ source.file }} | Page {{ source.page }}</strong>
+            <span> | Score: {{ source.score }}</span>
+            <br>
+            <p class="source-text">{{ source.text }}</p>
+          </div>
+          }
+        </details>
+      </div>
+      }
+    </div>
+    }
+  </div>
+  }
+
+</section>
